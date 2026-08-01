@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#071d38">
+  <title>Fish Drop | GD Games</title>
+  <link rel="stylesheet" href="./styles/game.css">
+</head>
+<body>
+  <main id="stage" aria-label="Fish Drop 遊戲區域">
+    <canvas id="gameCanvas" width="720" height="1280" aria-label="Fish Drop 遊戲畫面"></canvas>
+    <section id="loading" class="screen visible" aria-live="polite">
+      <img class="loading-logo" src="./assets/ui/fish-drop-title-logo-v01.png" alt="Fish Drop">
+      <p id="loadingText">正在準備漁場…</p>
+    </section>
+    <section id="intro" class="screen" aria-label="遊戲說明">
+      <img class="title-logo" src="./assets/ui/fish-drop-title-logo-v01.png" alt="Fish Drop">
+      <div class="instruction-card">
+        <strong>點一下拋出魚鉤</strong>
+        <span>魚鉤下沉時再點一下，把魚拉起來丟進移動魚缸！</span>
+      </div>
+      <img class="tap-hand" src="./assets/ui/fish-drop-tap-hand-v01.png" alt="點擊開始">
+      <p class="start-label">點擊任何地方開始</p>
+    </section>
+    <section id="hud" aria-label="遊戲資訊">
+      <div class="score-plaque"><span id="score">0</span></div>
+      <button id="pauseButton" class="image-button pause-button" type="button" aria-label="暫停">
+        <img src="./assets/ui/fish-drop-pause-button-v01.png" alt="">
+      </button>
+      <p id="prompt" aria-live="polite"></p>
+    </section>
+    <section id="pauseScreen" class="screen pause-screen" aria-label="遊戲暫停">
+      <div class="pause-card">
+        <strong>暫停中</strong>
+        <span>準備好就繼續釣魚</span>
+      </div>
+      <div class="pause-actions">
+        <button id="restartButton" class="image-button" type="button" aria-label="重新開始">
+          <img src="./assets/ui/fish-drop-restart-button-v01.png" alt="">
+          <span>重來</span>
+        </button>
+        <button id="resumeButton" class="image-button" type="button" aria-label="繼續遊戲">
+          <img src="./assets/ui/fish-drop-pause-button-v01.png" alt="">
+          <span>繼續</span>
+        </button>
+      </div>
+    </section>
+    <div id="toast" aria-live="polite"></div>
+  </main>
+  <aside id="rotateDevice" aria-label="請旋轉裝置">
+    <img src="./assets/items/fish-drop-rope-coil-v01.png" alt="">
+    <strong>請轉回直式遊玩</strong>
+  </aside>
+  <script type="module" src="./src/game.js"></script>
+</body>
+</html>
