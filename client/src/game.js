@@ -21,6 +21,10 @@ const scoreText = document.querySelector("#score");
 const prompt = document.querySelector("#prompt");
 const pauseButton = document.querySelector("#pauseButton");
 const pauseScreen = document.querySelector("#pauseScreen");
+const gameOverScreen = document.querySelector("#gameOverScreen");
+const gameOverReason = document.querySelector("#gameOverReason");
+const gameOverScore = document.querySelector("#gameOverScore");
+const gameOverRestartButton = document.querySelector("#gameOverRestartButton");
 const restartButton = document.querySelector("#restartButton");
 const resumeButton = document.querySelector("#resumeButton");
 const toast = document.querySelector("#toast");
@@ -132,18 +136,18 @@ function startStageLayout() {
 startStageLayout();
 
 const fishTypes = [
-  { asset: "fishRed", width: 96, basketWidth: 44, score: 20, gravity: 0.36 },
-  { asset: "fishGold", width: 104, basketWidth: 46, score: 20, gravity: 0.36 },
-  { asset: "fishBlue", width: 100, basketWidth: 45, score: 20, gravity: 0.34 },
-  { asset: "fishPurple", width: 118, basketWidth: 48, score: 20, gravity: 0.4 },
-  { asset: "fishPuffer", width: 142, basketWidth: 48, score: 100, gravity: 0.5 },
-  { asset: "fishAngler", width: 150, basketWidth: 50, score: 100, gravity: 0.54 },
-  { asset: "catchCrab", width: 116, basketWidth: 48, score: 50, gravity: 0.46 },
-  { asset: "catchDuck", width: 104, basketWidth: 44, score: 40, gravity: 0.38 },
-  { asset: "catchBoot", width: 112, basketWidth: 44, score: 80, gravity: 0.52 },
-  { asset: "catchOctopus", width: 126, basketWidth: 48, score: 80, gravity: 0.44 },
-  { asset: "catchChest", width: 124, basketWidth: 48, score: 150, gravity: 0.6 },
-  { asset: "catchCan", width: 110, basketWidth: 46, score: 60, gravity: 0.48 }
+  { name: "紅魚", asset: "fishRed", width: 96, basketWidth: 44, score: 20, gravity: 0.36, mergeTo: 1 },
+  { name: "金魚", asset: "fishGold", width: 104, basketWidth: 46, score: 20, gravity: 0.36, mergeTo: 2 },
+  { name: "藍魚", asset: "fishBlue", width: 100, basketWidth: 45, score: 20, gravity: 0.34, mergeTo: 3 },
+  { name: "紫魚", asset: "fishPurple", width: 118, basketWidth: 48, score: 20, gravity: 0.4, mergeTo: 4 },
+  { name: "河豚", asset: "fishPuffer", width: 142, basketWidth: 48, score: 100, gravity: 0.5, mergeTo: 5 },
+  { name: "鮟鱇魚", asset: "fishAngler", width: 150, basketWidth: 50, score: 100, gravity: 0.54, mergeTo: null },
+  { name: "螃蟹", asset: "catchCrab", width: 116, basketWidth: 48, score: 50, gravity: 0.46, mergeTo: null },
+  { name: "鴨子", asset: "catchDuck", width: 104, basketWidth: 44, score: 40, gravity: 0.38, mergeTo: null },
+  { name: "靴子", asset: "catchBoot", width: 112, basketWidth: 44, score: 80, gravity: 0.52, mergeTo: null },
+  { name: "章魚", asset: "catchOctopus", width: 126, basketWidth: 48, score: 80, gravity: 0.44, mergeTo: null },
+  { name: "寶箱", asset: "catchChest", width: 124, basketWidth: 48, score: 150, gravity: 0.6, mergeTo: null },
+  { name: "魚罐頭", asset: "catchCan", width: 110, basketWidth: 46, score: 60, gravity: 0.48, mergeTo: null }
 ];
 
 let images = {};
@@ -154,7 +158,6 @@ let started = false;
 let lastFrame = performance.now();
 let toastTimer = 0;
 let recoverTimer = 0;
-let basketClearTimer = 0;
 let pullDepth = WATER_LINE;
 let nextFishId = 1;
 
@@ -230,6 +233,17 @@ function setState(nextState) {
   prompt.textContent = state === "sinking" ? "現在拉線！" : "";
 }
 
+function triggerGameOver(reason = "魚缸堆太滿了！") {
+  if (state === "gameover") return;
+  setState("gameover");
+  gameOverReason.textContent = reason;
+  gameOverScore.textContent = `本局分數 ${score}`;
+  gameOverScreen.classList.add("visible");
+  pauseButton.disabled = true;
+  hideToast();
+  audio.play(180, 0.28, "sawtooth", 0.035);
+}
+
 function showToast(message, seconds = 1.15) {
   toast.textContent = message;
   toast.classList.add("visible");
@@ -248,6 +262,7 @@ function createFish(typeIndex, x, y, direction = 1) {
   const height = imageHeight(image, type.width);
   return {
     id: nextFishId++,
+    typeIndex,
     type,
     x,
     y,
@@ -285,7 +300,6 @@ function resetRound(resetScore = false) {
   player.direction = 1;
   basket.x = 580;
   basketFish.length = 0;
-  basketClearTimer = 0;
   stage.dataset.basketCount = "0";
   hook.caughtFish = null;
   const anchor = rodAnchor();
@@ -295,6 +309,10 @@ function resetRound(resetScore = false) {
   hook.vy = 0;
   recoverTimer = 0;
   effects.length = 0;
+  gameOverScreen.classList.remove("visible");
+  pauseScreen.classList.remove("visible");
+  pauseButton.disabled = false;
+  pauseButton.setAttribute("aria-pressed", "false");
   seedFish();
   hideToast();
   setState("ready");
@@ -371,25 +389,57 @@ function catchNearbyFish() {
   showToast(nearest.type.score === 100 ? "大魚上鉤！" : "上鉤了！", 0.75);
 }
 
+function createBasketItem(typeIndex) {
+  const type = fishTypes[typeIndex];
+  return { typeIndex, asset: type.asset, width: type.basketWidth };
+}
+
+function addCatchToBasket(typeIndex) {
+  let currentTypeIndex = typeIndex;
+  let mergeCount = 0;
+
+  while (true) {
+    const currentType = fishTypes[currentTypeIndex];
+    const matchIndex = basketFish.findIndex((item) => item.typeIndex === currentTypeIndex);
+    if (matchIndex < 0 || currentType.mergeTo === null) {
+      if (basketFish.length >= BASKET_CAPACITY) {
+        return { accepted: false, mergeCount, finalTypeIndex: currentTypeIndex };
+      }
+      basketFish.push(createBasketItem(currentTypeIndex));
+      return { accepted: true, mergeCount, finalTypeIndex: currentTypeIndex };
+    }
+    basketFish.splice(matchIndex, 1);
+    currentTypeIndex = currentType.mergeTo;
+    mergeCount += 1;
+  }
+}
+
 function scoreFish(index) {
   const fish = fishes[index];
-  basketFish.push({ asset: fish.type.asset, width: fish.type.basketWidth });
-  let earned = fish.type.score;
-  if (basketFish.length >= BASKET_CAPACITY) {
-    earned += 200;
-    basketClearTimer = 90;
+  const merge = addCatchToBasket(fish.typeIndex);
+  fishes.splice(index, 1);
+  if (!merge.accepted) {
+    addEffect("impact", fish.x, basket.y - 28, 145, 30);
+    stage.dataset.basketCount = String(basketFish.length);
+    triggerGameOver("魚缸堆太滿，沒有空位了！");
+    return;
   }
+  const finalType = fishTypes[merge.finalTypeIndex];
+  const earned = fish.type.score + merge.mergeCount * finalType.score;
   score += earned;
   scoreText.textContent = String(score);
   stage.dataset.score = String(score);
   stage.dataset.basketCount = String(basketFish.length);
-  addEffect("scoreSparkle", fish.x, basket.y - 10, 185, 45);
+  addEffect("scoreSparkle", fish.x, basket.y - 10, merge.mergeCount > 0 ? 220 : 185, 45);
   addEffect("impact", fish.x, basket.y + 12, 110, 24);
-  fishes.splice(index, 1);
   audio.play(880, 0.12, "triangle", 0.055);
   window.setTimeout(() => audio.play(1180, 0.16, "triangle", 0.045), 70);
-  if (basketFish.length >= BASKET_CAPACITY) showToast(`魚缸滿啦！+${earned}`, 1.45);
-  else showToast(`漂亮！+${fish.type.score}　${basketFish.length}/${BASKET_CAPACITY}`, 1.15);
+  if (merge.mergeCount > 0) {
+    showToast(`融合成${finalType.name}！+${earned}`, 1.35);
+  } else {
+    showToast(`漂亮！+${fish.type.score}　${basketFish.length}/${BASKET_CAPACITY}`, 1.15);
+  }
+  if (basketFish.length >= BASKET_CAPACITY) triggerGameOver("魚缸堆太滿了！");
 }
 
 function respawnFish(fish) {
@@ -515,15 +565,6 @@ function updateFish(delta) {
 }
 
 function updateEffects(delta) {
-  if (basketClearTimer > 0) {
-    basketClearTimer -= delta;
-    if (basketClearTimer <= 0) {
-      basketFish.length = 0;
-      stage.dataset.basketCount = "0";
-      addEffect("scoreSparkle", basket.x, basket.y - 68, 170, 40);
-      showToast("換上空魚缸！", 0.9);
-    }
-  }
   for (let index = effects.length - 1; index >= 0; index--) {
     effects[index].life -= delta;
     if (effects[index].life <= 0) effects.splice(index, 1);
@@ -531,7 +572,7 @@ function updateEffects(delta) {
 }
 
 function update(delta) {
-  if (state === "loading" || state === "paused") return;
+  if (state === "loading" || state === "paused" || state === "gameover") return;
   if (toastTimer > 0) {
     toastTimer -= delta;
     if (toastTimer <= 0) hideToast();
@@ -642,7 +683,7 @@ function loop(now) {
 }
 
 function pauseGame() {
-  if (!started || state === "paused" || state === "loading") return;
+  if (!started || state === "paused" || state === "loading" || state === "gameover") return;
   stateBeforePause = state;
   setState("paused");
   pauseScreen.classList.add("visible");
@@ -660,7 +701,7 @@ function resumeGame() {
 function handlePrimaryAction(event) {
   if (event.target.closest("button")) return;
   event.preventDefault();
-  if (state === "loading" || state === "paused") return;
+  if (state === "loading" || state === "paused" || state === "gameover") return;
   if (!started) {
     started = true;
     intro.classList.remove("visible");
@@ -712,6 +753,12 @@ resumeButton.addEventListener("click", resumeGame);
 restartButton.addEventListener("click", () => {
   started = true;
   pauseScreen.classList.remove("visible");
+  hud.classList.add("visible");
+  resetRound(true);
+  castHook();
+});
+gameOverRestartButton.addEventListener("click", () => {
+  started = true;
   hud.classList.add("visible");
   resetRound(true);
   castHook();

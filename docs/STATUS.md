@@ -1,6 +1,6 @@
 # Fish Drop Status
 
-Updated: 2026-08-01
+Updated: 2026-08-04
 
 ## Current
 
@@ -19,9 +19,11 @@ Updated: 2026-08-01
   program-drawn geometric game artwork.
 - The formal loop includes cast, sink, required pull input, fish contact,
   depth-based elastic launch, opposite-moving fishbowl, scoring, continuous next
-  cast, pause, resume, and restart.
+  cast, pause, resume, stack-based game over, and restart.
 - Small fish score 20, large fish score 100, and six generated novelty catches
   score from 40 to 150.
+- Matching fish fuse through the red → gold → blue → purple → puffer → angler
+  progression, with chain fusions when the upgraded tier also matches.
 - The generated monofilament line connects to the rotating hook's top ring.
 - The upper line anchor is calibrated from the generated fisher sprite's exact
   rod-tip source coordinates instead of a hand-estimated stage offset.
@@ -30,7 +32,8 @@ Updated: 2026-08-01
 - The dark blue fish alpha matte was repaired so its body is opaque while only
   its antialiased silhouette edge remains partially transparent.
 - Scored catches remain fully visible inside a generated rounded glass
-  fishbowl. It holds six catches and awards 200 bonus points before clearing.
+  fishbowl. It holds six objects; matching fish fuse to create space, and a full
+  stack ends the game without an automatic clear.
 - Hook contact now uses a size-scaled 52–70 pixel radius and the moving
   fishbowl scores across a narrower 116-pixel window.
 - Chinese instructions and feedback are valid UTF-8 text.

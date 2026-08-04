@@ -18,7 +18,7 @@
       <img class="title-logo" src="./assets/ui/fish-drop-title-logo-v01.png" alt="Fish Drop">
       <div class="instruction-card">
         <strong>點一下拋出魚鉤</strong>
-        <span>魚鉤下沉時再點一下，把魚拉起來丟進移動魚缸！</span>
+        <span>魚鉤下沉時再點一下，把魚拉起來丟進移動魚缸！相同魚會融合升級，魚缸堆滿就結束。</span>
       </div>
       <img class="tap-hand" src="./assets/ui/fish-drop-tap-hand-v01.png" alt="點擊開始">
       <p class="start-label">點擊任何地方開始</p>
@@ -45,6 +45,17 @@
           <span>繼續</span>
         </button>
       </div>
+    </section>
+    <section id="gameOverScreen" class="screen game-over-screen" aria-label="遊戲結束">
+      <div class="game-over-card">
+        <strong>魚缸滿了！</strong>
+        <span id="gameOverReason">魚缸堆太滿，沒有空位了！</span>
+        <span id="gameOverScore">本局分數 0</span>
+      </div>
+      <button id="gameOverRestartButton" class="image-button game-over-restart" type="button" aria-label="再玩一次">
+        <img src="./assets/ui/fish-drop-restart-button-v01.png" alt="">
+        <span>再玩一次</span>
+      </button>
     </section>
     <div id="toast" aria-live="polite"></div>
   </main>

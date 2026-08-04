@@ -1,6 +1,6 @@
 # Fish Drop Product Specification
 
-Updated: 2026-08-01
+Updated: 2026-08-04
 
 ## Product
 
@@ -34,13 +34,18 @@ The primary action is tapping or clicking anywhere on the game surface:
 6. A launched catch scores only when it descends into the moving fishbowl.
 
 Small fish score 20 points, large fish score 100 points, and six generated
-novelty catches score from 40 to 150 points. Pull depth changes launch height
-and horizontal error. Catch size changes gravity. The fishbowl moves opposite
-the fisher, so timing and depth affect the narrower landing window.
+novelty catches score from 40 to 150 points. Matching fish in the fishbowl
+fuse into the next fish tier (red → gold → blue → purple → puffer → angler),
+with chain fusions allowed when the upgraded fish also has a match. Novelty
+catches do not fuse. Pull depth changes launch height and horizontal error.
+Catch size changes gravity. The fishbowl moves opposite the fisher, so timing
+and depth affect the narrower landing window.
 
 After a pull, the hook automatically starts the next airborne and sinking cycle.
-The player must still perform the second pull action on every cycle. The loop is
-continuous until the player pauses or restarts.
+The player must still perform the second pull action on every cycle. The loop
+continues until the fishbowl stack reaches six objects; the game then ends and
+shows the final score. There is no gameplay timer and the fishbowl is not
+automatically emptied.
 
 ## Feedback and Interruption
 
@@ -51,20 +56,23 @@ continuous until the player pauses or restarts.
 - Launch shows a water splash and elastic swoosh.
 - Fishbowl landing shows score sparkles, removes the catch, and updates the score.
 - Scored catches remain fully visible inside a rounded transparent fishbowl.
-- The fishbowl holds six catches, awards a 200-point full-container bonus, then
-  swaps to an empty fishbowl so the continuous loop can continue.
+- The fishbowl holds six visible objects. A matching fish removes the pair and
+  inserts its upgraded fish, reducing the stack by one and creating space for
+  continued play. When a catch leaves the stack at six objects, the game ends
+  instead of clearing the fishbowl.
 - The hook proximity window scales from 52 to 70 pixels by catch size, while
   the moving fishbowl uses a narrower 116-pixel scoring window.
 - The bobber sits at the exact fishing-line and water-surface intersection.
 - Missed fish return to the water and rejoin the swimming population.
 - The pause button freezes the active state.
 - Page background interruption pauses the game and requires a deliberate resume.
+- The game-over screen shows the final score and offers a restart.
 - Restart clears the score, entities, effects, and active attempt.
 
 ## Runtime States
 
-Game states are loading, ready, airborne, sinking, pulling, recovering, and
-paused. Fish states are swimming, hooked, and flying.
+Game states are loading, ready, airborne, sinking, pulling, recovering, paused,
+and gameover. Fish states are swimming, hooked, and flying.
 
 ## Visual Direction
 

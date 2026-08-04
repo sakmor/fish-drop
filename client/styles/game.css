@@ -124,7 +124,8 @@ canvas {
 }
 
 .instruction-card,
-.pause-card {
+.pause-card,
+.game-over-card {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -140,12 +141,14 @@ canvas {
 }
 
 .instruction-card strong,
-.pause-card strong {
+.pause-card strong,
+.game-over-card strong {
   font-size: clamp(22px, 6vw, 46px);
 }
 
 .instruction-card span,
-.pause-card span {
+.pause-card span,
+.game-over-card span {
   margin-top: 2%;
   font-size: clamp(14px, 3.5vw, 26px);
   line-height: 1.35;
@@ -248,6 +251,37 @@ canvas {
   background: rgba(4, 29, 60, 0.62);
   backdrop-filter: blur(4px);
   pointer-events: auto;
+}
+
+.game-over-screen {
+  z-index: 16;
+  justify-content: center;
+  background: rgba(4, 29, 60, 0.72);
+  backdrop-filter: blur(4px);
+  pointer-events: auto;
+}
+
+.game-over-card {
+  margin: 0;
+  min-height: 18%;
+}
+
+.game-over-card span + span {
+  margin-top: 1.5%;
+  color: #ffe37a;
+}
+
+.game-over-restart {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: min(28vw, 180px);
+  margin-top: 7%;
+}
+
+.game-over-restart span {
+  margin-top: 6px;
+  font-size: clamp(16px, 3.8vw, 28px);
 }
 
 .pause-card {
